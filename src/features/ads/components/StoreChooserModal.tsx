@@ -35,8 +35,8 @@ export function StoreChooserModal() {
           </button>
         </div>
         <div className="flex flex-col gap-2">
-          <StoreButton platform="ios" className="w-full justify-center" />
-          <StoreButton platform="android" className="w-full justify-center" />
+          <StoreButton platform="ios" className="w-full justify-center" location="store-chooser" />
+          <StoreButton platform="android" className="w-full justify-center" location="store-chooser" />
         </div>
       </div>
     </div>

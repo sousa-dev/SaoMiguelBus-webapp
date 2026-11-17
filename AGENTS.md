@@ -38,6 +38,7 @@ npm run lint       # eslint
 | `VITE_SITE_URL` / `VITE_BASE_DOMAIN` | canonical URL + module-subdomain root (SEO) |
 | `VITE_ANDROID_APP_URL` / `VITE_IOS_APP_URL` / `VITE_IOS_APP_ID` | native app install promotion |
 | `VITE_WEB_AD_PROVIDERS`, `VITE_ADSTERRA_NATIVE_*`, `VITE_ADSENSE_*` | display-ad waterfall (see README “Display ads”) |
+| `VITE_UMAMI_WEBSITE_ID` / `VITE_UMAMI_DOMAINS` | Umami analytics (see `src/lib/umami.ts`; consent-gated, public id) |
 | `VITE_REVENUECAT_WEB_KEY` / `VITE_REVENUECAT_WEB_SANDBOX_KEY` / `VITE_REVENUECAT_ENTITLEMENT_ID` | RevenueCat Web Billing (see README “Accounts & premium”) |
 
 ### Deployment (Docker / Dokploy)

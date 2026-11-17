@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { flushAnalytics, track } from '@/lib/analytics';
 import { useConsentStore } from '@/lib/consent-store';
 import { useBootstrap } from '@/hooks/useBootstrap';
+import { syncUmami } from '@/lib/umami';
 
-/** Wires analytics flush on connectivity / visibility and app-shell load tracking. */
+/** Wires analytics flush on connectivity / visibility, app-shell load tracking and the Umami tracker. */
 export function AnalyticsLifecycle() {
   const hasAnalytics = useConsentStore((s) => s.hasAnalyticsConsent());
   const storedPolicyVersion = useConsentStore((s) => s.policyVersion);
@@ -20,6 +21,11 @@ export function AnalyticsLifecycle() {
       requireReconsent();
     }
   }, [bootstrap?.consentPolicyVersion, storedPolicyVersion, requireReconsent]);
+
+  // Umami page-view analytics: loaded only after the visitor opts into "Analytics".
+  useEffect(() => {
+    syncUmami(hasAnalytics);
+  }, [hasAnalytics]);
 
   useEffect(() => {
     if (hasAnalytics) {

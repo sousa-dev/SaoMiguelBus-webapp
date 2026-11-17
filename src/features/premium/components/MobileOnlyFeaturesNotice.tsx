@@ -14,7 +14,7 @@ export function MobileOnlyFeaturesNotice() {
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-bold text-content">{t('premiumMobileOnlyTitle')}</h2>
           <p className="mt-1 text-sm text-muted">{t('premiumMobileOnlyBody')}</p>
-          <StoreButtons className="mt-4" />
+          <StoreButtons className="mt-4" location="premium-mobile-only" />
         </div>
       </div>
     </Card>

@@ -4,6 +4,7 @@ import {
 } from '@/lib/analytics-queue';
 import { useConsentStore } from '@/lib/consent-store';
 import { getNetworkOnline } from '@/lib/network-online';
+import { mirrorToUmami } from '@/lib/umami';
 
 type TrackProps = Record<string, string | number | boolean | null | undefined>;
 
@@ -31,6 +32,7 @@ export function track(module: string, eventType: string, properties: TrackProps 
       cleaned[key] = value;
     }
   }
+  mirrorToUmami(module, eventType, cleaned);
   void enqueueAnalyticsEvent(module, eventType, cleaned).then(() => {
     scheduleFlush();
   });

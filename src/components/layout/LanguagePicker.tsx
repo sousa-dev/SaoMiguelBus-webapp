@@ -35,6 +35,9 @@ export function LanguagePicker() {
             <button
               key={loc}
               type="button"
+              data-umami-event="language-switch"
+              data-umami-event-to={loc}
+              data-umami-event-location="header"
               onClick={() => {
                 void i18n.changeLanguage(loc);
                 setOpen(false);

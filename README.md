@@ -60,6 +60,18 @@ npm run lint
 | `VITE_REVENUECAT_WEB_KEY` | _(empty)_ | RevenueCat Web Billing public key (`rcb_…`) used by production builds |
 | `VITE_REVENUECAT_WEB_SANDBOX_KEY` | _(empty)_ | sandbox key (`rcb_sb_…`) preferred by non-production builds; Stripe test cards, no charges |
 | `VITE_REVENUECAT_ENTITLEMENT_ID` | `Sao Miguel Hub Premium` | entitlement identifier shared with the mobile apps |
+| `VITE_UMAMI_WEBSITE_ID` | São Miguel Bus website id | public Umami website id; `off` disables the tracker |
+| `VITE_UMAMI_DOMAINS` | site host, base domain, `www.` + module subdomains | comma-separated hostnames allowed to report to Umami |
+
+## Analytics (Umami)
+
+Cookieless page views and a curated set of events go to Sousa Dev's self-hosted Umami
+(`https://umami.sousadev.com`, dashboard: `/websites/<id>`). `src/lib/umami.ts` injects the tracker
+only after the consent banner's **Analytics** purpose is on (and pauses it on withdrawal), next to the
+first-party `track()` pipeline. Events come from `data-umami-event` attributes (store buttons,
+language switch) and from `mapToUmamiEvent()`, an allowlist that re-maps first-party `track()` calls
+(route search, live map, sign-in/up, paywall/checkout/purchase, tour/hop-on-hop-off bookings,
+marketplace contacts). Never send personal data (emails, names, typed queries, other people's ids).
 
 ## Accounts & premium
 

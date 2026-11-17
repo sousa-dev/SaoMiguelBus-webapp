@@ -7,9 +7,12 @@ import { cn } from '@/lib/cn';
 export function StoreButton({
   platform,
   className,
+  location,
 }: {
   platform: 'ios' | 'android';
   className?: string;
+  /** Analytics placement label (e.g. `store-chooser`). */
+  location?: string;
 }) {
   const { t } = useTranslation();
   const configured = isStoreConfigured(platform);
@@ -22,6 +25,9 @@ export function StoreButton({
       href={href}
       target="_blank"
       rel="noreferrer"
+      data-umami-event="download-cta"
+      data-umami-event-store={platform}
+      data-umami-event-location={location}
       className={cn(
         'inline-flex items-center gap-2 rounded-xl bg-secondary px-4 py-2 text-white transition hover:opacity-90',
         !configured && 'border border-white/25 bg-secondary/80',
@@ -38,11 +44,11 @@ export function StoreButton({
 }
 
 /** Both store buttons side by side (stacked on narrow screens). */
-export function StoreButtons({ className }: { className?: string }) {
+export function StoreButtons({ className, location }: { className?: string; location?: string }) {
   return (
     <div className={cn('flex flex-col gap-2 sm:flex-row', className)}>
-      <StoreButton platform="ios" className="justify-center" />
-      <StoreButton platform="android" className="justify-center" />
+      <StoreButton platform="ios" className="justify-center" location={location} />
+      <StoreButton platform="android" className="justify-center" location={location} />
     </div>
   );
 }

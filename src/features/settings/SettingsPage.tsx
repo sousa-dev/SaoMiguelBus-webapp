@@ -24,6 +24,9 @@ function LanguageSection() {
           <button
             key={locale}
             type="button"
+            data-umami-event="language-switch"
+            data-umami-event-to={locale}
+            data-umami-event-location="settings"
             onClick={() => void i18n.changeLanguage(locale)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition',

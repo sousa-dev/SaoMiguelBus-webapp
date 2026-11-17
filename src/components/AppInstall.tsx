@@ -33,9 +33,12 @@ function mobileStorePlatform(): Exclude<Platform, 'desktop'> {
 function StoreButton({
   platform,
   className,
+  location,
 }: {
   platform: Exclude<Platform, 'desktop'>;
   className?: string;
+  /** Analytics placement label. */
+  location: string;
 }) {
   const { t } = useTranslation();
   const configured = isStoreConfigured(platform);
@@ -66,6 +69,9 @@ function StoreButton({
       href={href}
       target="_blank"
       rel="noreferrer"
+      data-umami-event="download-cta"
+      data-umami-event-store={platform}
+      data-umami-event-location={location}
       className={cn(
         'inline-flex items-center gap-2 rounded-xl bg-secondary px-4 py-2 text-white transition hover:opacity-90',
         !configured && 'border border-white/25 bg-secondary/80',
@@ -121,7 +127,7 @@ export function AppInstallBanner() {
         </button>
       </div>
       <div className="mt-3 flex">
-        <StoreButton platform={platform} className="w-full justify-center" />
+        <StoreButton platform={platform} className="w-full justify-center" location="install-banner" />
       </div>
     </div>
   );
@@ -138,8 +144,8 @@ export function GetTheAppCard() {
       </div>
       <p className="mb-3 text-xs text-muted">{t('appInstallDesktopBody')}</p>
       <div className="flex flex-col gap-2">
-        <StoreButton platform="ios" className="w-full justify-center py-1.5" />
-        <StoreButton platform="android" className="w-full justify-center py-1.5" />
+        <StoreButton platform="ios" className="w-full justify-center py-1.5" location="sidebar" />
+        <StoreButton platform="android" className="w-full justify-center py-1.5" location="sidebar" />
       </div>
     </div>
   );
