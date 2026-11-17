@@ -116,7 +116,7 @@ export function SignInDialog({
           ]}
         />
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+      <form onSubmit={submit} className="flex flex-col gap-3" noValidate data-umami-block>
         {mode === 'register' ? (
           <Field label={t('authNameLabel')}>
             <input

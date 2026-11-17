@@ -34,8 +34,11 @@ export function SetPasswordDialog({
 
   return (
     <Dialog open={open} onClose={onClose} title={t('premiumSetPasswordTitle')} closeLabel={t('close')}>
-      <p className="mb-4 text-sm text-muted">{t('premiumSetPasswordBody', { email })}</p>
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+      {/* data-umami-block: kept out of Umami session replays (shows the visitor's email). */}
+      <p className="mb-4 text-sm text-muted" data-umami-block>
+        {t('premiumSetPasswordBody', { email })}
+      </p>
+      <form onSubmit={submit} className="flex flex-col gap-3" noValidate data-umami-block>
         <input
           name="password"
           type="password"

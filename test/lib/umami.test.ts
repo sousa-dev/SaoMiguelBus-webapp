@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getUmamiDomains, mapToUmamiEvent, mirrorToUmami, syncUmami } from '@/lib/umami';
+import { getUmamiDomains, isUmamiHost, mapToUmamiEvent, mirrorToUmami, syncUmami } from '@/lib/umami';
 
 describe('mapToUmamiEvent', () => {
   it('maps a route search without forwarding stop names', () => {
@@ -51,12 +51,25 @@ describe('umami runtime', () => {
     expect(scripts[0].dataset.domains).toContain('saomiguelbus.com');
   });
 
-  it('pauses an already-loaded tracker when consent is withdrawn', () => {
+  it('pauses an already-loaded tracker and recorder when consent is withdrawn', () => {
+    const getSession = () => ({ cache: 'abc', website: 'w' });
+    window.umami = { track: vi.fn(), getSession };
     syncUmami(true);
     syncUmami(false);
     expect(localStorage.getItem('umami.disabled')).toBe('1');
+    // The recorder only uploads while getSession() yields a cache.
+    expect(window.umami.getSession?.()?.cache).toBeUndefined();
     syncUmami(true);
     expect(localStorage.getItem('umami.disabled')).toBeNull();
+    expect(window.umami.getSession?.()?.cache).toBe('abc');
+  });
+
+  it('skips the heavy replay recorder on non-production hosts', () => {
+    syncUmami(true);
+    expect(document.querySelectorAll('script[data-umami="tracker"]')).toHaveLength(1);
+    expect(document.querySelectorAll('script[data-umami="recorder"]')).toHaveLength(0);
+    expect(isUmamiHost('localhost')).toBe(false);
+    expect(isUmamiHost('saomiguelbus.com')).toBe(true);
   });
 
   it('mirrors allowlisted events to window.umami', () => {

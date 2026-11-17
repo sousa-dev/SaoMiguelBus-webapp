@@ -1,10 +1,15 @@
 /**
- * Umami (self-hosted, cookieless) page-view + event analytics.
+ * Umami (self-hosted, cookieless) page-view + event analytics, session replays and heatmaps.
  *
- * The tracker script is injected by `<UmamiScript />` only once the visitor has opted into the
- * consent banner's "Analytics" purpose (the banner promises analytics stay off until then), and is
- * paused again via Umami's `umami.disabled` localStorage flag if consent is later withdrawn.
- * Page views — including SPA route changes — are recorded automatically by the script.
+ * Both scripts (`script.js` tracker + `recorder.js` replays/heatmaps) are injected by `syncUmami()`
+ * only once the visitor has opted into the consent banner's "Analytics" purpose (the banner promises
+ * analytics stay off until then), and are paused again if consent is later withdrawn.
+ * Page views — including SPA route changes — are recorded automatically by the tracker.
+ *
+ * Replays/heatmaps are switched on and tuned (sample rates, mask level, max duration) in the Umami
+ * website settings, not here. Input values are always masked; anything showing personal data
+ * (account name/email, sign-in / checkout forms) carries `data-umami-block` so it is never recorded —
+ * that selector is configured as the website's "block selector" in Umami.
  *
  * Custom events come from two places:
  *  - declarative `data-umami-event` attributes on links/buttons;
@@ -17,6 +22,7 @@ import { getBaseDomain, getSiteUrl } from '@/lib/site';
 import { SUBDOMAIN_TO_PATH } from '@/lib/seo-config';
 
 export const UMAMI_SCRIPT_URL = 'https://umami.sousadev.com/script.js';
+export const UMAMI_RECORDER_URL = 'https://umami.sousadev.com/recorder.js';
 
 /** Public website id (not a secret). Override with VITE_UMAMI_WEBSITE_ID; set it to "off" to disable. */
 const DEFAULT_WEBSITE_ID = '6db13c4c-b545-4c53-81dd-ec663fc82552';
@@ -28,6 +34,7 @@ type UmamiData = Record<string, UmamiValue>;
 
 interface UmamiTracker {
   track: (event: string, data?: UmamiData) => void;
+  getSession?: () => { cache?: string; website?: string } | undefined;
 }
 
 declare global {
@@ -80,30 +87,70 @@ function setDisabledFlag(disabled: boolean) {
   }
 }
 
-/** Loads the tracker once (idempotent) when consent is given; pauses it when consent is withdrawn. */
+let pausedGetSession: UmamiTracker['getSession'] | null = null;
+
+/**
+ * The recorder has no stop API; it only uploads while `window.umami.getSession()` yields a session
+ * cache. Hiding that cache stops replay/heatmap uploads after consent is withdrawn mid-visit (the
+ * tracker itself is stopped by the `umami.disabled` flag); restoring it resumes them.
+ */
+function pauseRecorder(paused: boolean) {
+  const umami = typeof window !== 'undefined' ? window.umami : undefined;
+  if (!umami) return;
+  if (paused && !pausedGetSession) {
+    pausedGetSession = umami.getSession ?? null;
+    umami.getSession = () => undefined;
+  } else if (!paused && pausedGetSession) {
+    umami.getSession = pausedGetSession;
+    pausedGetSession = null;
+  }
+}
+
+function injectScript(src: string, kind: 'tracker' | 'recorder', websiteId: string) {
+  const script = document.createElement('script');
+  script.defer = true;
+  script.src = src;
+  script.dataset.umami = kind;
+  script.dataset.websiteId = websiteId;
+  if (kind === 'tracker') {
+    script.dataset.domains = getUmamiDomains().join(',');
+    // Guest checkout / password-reset style links can carry tokens in the query string.
+    script.dataset.excludeSearch = 'true';
+  }
+  document.head.appendChild(script);
+}
+
+/** Loads tracker + recorder once (idempotent) when consent is given; pauses both when it's withdrawn. */
 export function syncUmami(hasConsent: boolean): void {
   if (typeof document === 'undefined') return;
   const websiteId = getUmamiWebsiteId();
   if (!websiteId) return;
+  const loaded = Boolean(document.querySelector('script[data-umami]'));
 
   if (!hasConsent) {
-    // Only matters if the script was already loaded this page view: stop further sends.
-    if (document.querySelector('script[data-umami]')) setDisabledFlag(true);
+    // Only matters if the scripts were already loaded this page view: stop further sends.
+    if (loaded) {
+      setDisabledFlag(true);
+      pauseRecorder(true);
+    }
     return;
   }
 
   setDisabledFlag(false);
-  if (document.querySelector('script[data-umami]')) return;
+  pauseRecorder(false);
+  if (loaded) return;
 
-  const script = document.createElement('script');
-  script.defer = true;
-  script.src = UMAMI_SCRIPT_URL;
-  script.dataset.umami = '';
-  script.dataset.websiteId = websiteId;
-  script.dataset.domains = getUmamiDomains().join(',');
-  // Guest checkout / password-reset style links can carry tokens in the query string.
-  script.dataset.excludeSearch = 'true';
-  document.head.appendChild(script);
+  injectScript(UMAMI_SCRIPT_URL, 'tracker', websiteId);
+  // The recorder only reports from hosts the tracker accepts (it needs the tracker's session), and
+  // fetches its on/off switch + sampling from the Umami website settings.
+  if (isUmamiHost(window.location.hostname)) {
+    injectScript(UMAMI_RECORDER_URL, 'recorder', websiteId);
+  }
+}
+
+/** Whether this hostname is one of the production hosts allowed to report (see `getUmamiDomains`). */
+export function isUmamiHost(hostname: string): boolean {
+  return getUmamiDomains().includes(hostname);
 }
 
 /** Safe wrapper: no-op when the tracker is blocked, not loaded yet, or consent is missing. */

@@ -711,7 +711,7 @@
   "consentPurposeNecessary": "Strictly necessary",
   "consentPurposeNecessaryDesc": "Core functionality",
   "consentPurposeAnalytics": "Analytics",
-  "consentPurposeAnalyticsDesc": "Anonymous usage",
+  "consentPurposeAnalyticsDesc": "Estadísticas de uso anónimas, grabaciones de sesión y mapas de clics (el texto escrito nunca se graba) para mejorar la app",
   "consentPurposeAds": "Ads",
   "consentPurposeAdsDesc": "Personalized ads",
   "consentPurposePersonalization": "Personalization",

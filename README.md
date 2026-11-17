@@ -73,6 +73,12 @@ language switch) and from `mapToUmamiEvent()`, an allowlist that re-maps first-p
 (route search, live map, sign-in/up, paywall/checkout/purchase, tour/hop-on-hop-off bookings,
 marketplace contacts). Never send personal data (emails, names, typed queries, other people's ids).
 
+Session replays and click/scroll heatmaps load with the same consent via Umami's `recorder.js` (only on
+production hosts). Turn them on/off and tune sampling, mask level and max duration in the Umami
+website settings (currently: replays 25% of visits, heatmaps 100%, inputs masked, 5 min). Wrap
+anything that shows personal data in `data-umami-block` (the configured block selector) so it is
+never recorded — sign-in, guest checkout, set-password forms and the account identity block already are.
+
 ## Accounts & premium
 
 - **Accounts** are email + password against `/api/v3/auth/*` (`src/features/account/`). The DRF token

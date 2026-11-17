@@ -793,7 +793,7 @@
   "consentPurposeNecessary": "Strictly necessary",
   "consentPurposeNecessaryDesc": "Core app functionality",
   "consentPurposeAnalytics": "Analytics",
-  "consentPurposeAnalyticsDesc": "Anonymous usage to improve routes",
+  "consentPurposeAnalyticsDesc": "Anonymous usage stats, plus session recordings and click heatmaps (typed text is never recorded) to improve the app",
   "consentPurposeAds": "Ads",
   "consentPurposeAdsDesc": "Personalized advertising",
   "consentPurposePersonalization": "Personalization",

@@ -38,7 +38,8 @@ export function AccountSection() {
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <UserCircle size={36} className="shrink-0 text-muted" />
-            <div className="min-w-0 flex-1">
+            {/* data-umami-block: kept out of Umami session replays (name + email). */}
+            <div className="min-w-0 flex-1" data-umami-block>
               <p className="truncate text-sm font-semibold text-content">{user.displayName}</p>
               <p className="truncate text-xs text-muted">{user.email}</p>
             </div>

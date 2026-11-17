@@ -637,7 +637,7 @@
   "consentPurposeNecessary": "Strictly necessary",
   "consentPurposeNecessaryDesc": "Core functionality",
   "consentPurposeAnalytics": "Analytics",
-  "consentPurposeAnalyticsDesc": "Anonymous usage",
+  "consentPurposeAnalyticsDesc": "Анонімна статистика використання, записи сеансів і теплові карти кліків (введений текст ніколи не записується) для покращення застосунку",
   "consentPurposeAds": "Ads",
   "consentPurposeAdsDesc": "Personalized ads",
   "consentPurposePersonalization": "Personalization",

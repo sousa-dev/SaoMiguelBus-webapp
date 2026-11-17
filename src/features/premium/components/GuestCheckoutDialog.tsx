@@ -31,7 +31,7 @@ export function GuestCheckoutDialog({
   return (
     <Dialog open={open} onClose={onClose} title={t('premiumGuestCheckoutTitle')} closeLabel={t('close')}>
       <p className="mb-4 text-sm text-muted">{t('premiumGuestCheckoutBody')}</p>
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+      <form onSubmit={submit} className="flex flex-col gap-3" noValidate data-umami-block>
         <input
           name="email"
           type="email"

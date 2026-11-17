@@ -793,7 +793,7 @@
   "consentPurposeNecessary": "Estritamente necessário",
   "consentPurposeNecessaryDesc": "Funcionalidade essencial da app",
   "consentPurposeAnalytics": "Análises",
-  "consentPurposeAnalyticsDesc": "Utilização anónima para melhorar rotas",
+  "consentPurposeAnalyticsDesc": "Estatísticas de utilização anónimas, gravações de sessão e mapas de cliques (o texto escrito nunca é gravado) para melhorar a app",
   "consentPurposeAds": "Anúncios",
   "consentPurposeAdsDesc": "Publicidade personalizada",
   "consentPurposePersonalization": "Personalização",

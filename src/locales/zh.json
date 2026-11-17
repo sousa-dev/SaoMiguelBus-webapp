@@ -637,7 +637,7 @@
   "consentPurposeNecessary": "Strictly necessary",
   "consentPurposeNecessaryDesc": "Core functionality",
   "consentPurposeAnalytics": "Analytics",
-  "consentPurposeAnalyticsDesc": "Anonymous usage",
+  "consentPurposeAnalyticsDesc": "匿名使用统计、会话录制和点击热图（从不记录您输入的文字），用于改进应用",
   "consentPurposeAds": "Ads",
   "consentPurposeAdsDesc": "Personalized ads",
   "consentPurposePersonalization": "Personalization",
