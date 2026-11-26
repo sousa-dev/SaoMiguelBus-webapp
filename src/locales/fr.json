@@ -871,6 +871,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Impossible de joindre le serveur. Vérifiez la connexion.",
   "authErrorUnknown": "Une erreur s'est produite. Réessayez.",
+  "appErrorTitle": "Une erreur s'est produite.",
+  "appErrorReload": "Recharger",
   "authSignOut": "Se déconnecter",
   "authSignInCta": "Se connecter",
   "authSignInSubtitle": "Accédez au premium et synchronisez vos préférences",

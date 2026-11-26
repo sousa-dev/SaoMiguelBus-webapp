@@ -39,6 +39,7 @@ npm run lint       # eslint
 | `VITE_ANDROID_APP_URL` / `VITE_IOS_APP_URL` / `VITE_IOS_APP_ID` | native app install promotion |
 | `VITE_WEB_AD_PROVIDERS`, `VITE_ADSTERRA_NATIVE_*`, `VITE_ADSENSE_*` | display-ad waterfall (see README “Display ads”) |
 | `VITE_UMAMI_WEBSITE_ID` / `VITE_UMAMI_DOMAINS` | Umami analytics + replays/heatmaps (see `src/lib/umami.ts`; consent-gated, public id; keep personal data inside `data-umami-block`) |
+| `VITE_AISSUE_DSN` / `VITE_AISSUE_ENVIRONMENT` / `VITE_AISSUE_RELEASE` | AIssue error monitoring, domain "São Miguel Bus Webapp" (https://aissue.dev/app/domains/17). Public DSN defaults in `src/lib/aissue.ts` ("off" disables); production builds only. Uncaught errors + rejections via `init`, render errors via `AIssueErrorBoundary` (`main.tsx`) and the router's `RouteErrorBoundary` (`src/components/AppErrorFallback.tsx`) |
 | `VITE_REVENUECAT_WEB_KEY` / `VITE_REVENUECAT_WEB_SANDBOX_KEY` / `VITE_REVENUECAT_ENTITLEMENT_ID` | RevenueCat Web Billing (see README “Accounts & premium”) |
 
 ### Deployment (Docker / Dokploy)

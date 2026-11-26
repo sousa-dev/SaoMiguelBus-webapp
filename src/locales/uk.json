@@ -796,6 +796,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Не вдалося з'єднатися з сервером. Перевірте мережу.",
   "authErrorUnknown": "Щось пішло не так. Спробуйте ще раз.",
+  "appErrorTitle": "Щось пішло не так.",
+  "appErrorReload": "Перезавантажити",
   "authSignOut": "Вийти",
   "authSignInCta": "Увійти",
   "authSignInSubtitle": "Доступ до преміуму та синхронізація налаштувань",

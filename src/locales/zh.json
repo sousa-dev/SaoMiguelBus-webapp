@@ -796,6 +796,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "无法连接服务器，请检查网络。",
   "authErrorUnknown": "出错了，请重试。",
+  "appErrorTitle": "出错了。",
+  "appErrorReload": "重新加载",
   "authSignOut": "退出登录",
   "authSignInCta": "登录",
   "authSignInSubtitle": "使用高级会员并同步您的偏好设置",

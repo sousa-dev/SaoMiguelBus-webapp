@@ -935,6 +935,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Não foi possível contactar o servidor. Verifique a ligação.",
   "authErrorUnknown": "Algo correu mal. Tente novamente.",
+  "appErrorTitle": "Algo correu mal.",
+  "appErrorReload": "Recarregar",
   "authSignOut": "Terminar sessão",
   "authSignInCta": "Iniciar sessão",
   "authSignInSubtitle": "Aceda ao premium e sincronize as suas preferências",

@@ -803,6 +803,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Impossibile contattare il server. Controlla la connessione.",
   "authErrorUnknown": "Qualcosa è andato storto. Riprova.",
+  "appErrorTitle": "Qualcosa è andato storto.",
+  "appErrorReload": "Ricarica",
   "authSignOut": "Esci",
   "authSignInCta": "Accedi",
   "authSignInSubtitle": "Accedi al premium e sincronizza le preferenze",

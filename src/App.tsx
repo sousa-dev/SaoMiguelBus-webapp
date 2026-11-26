@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 
+import { RouteErrorBoundary } from '@/components/AppErrorFallback';
 import { ExternalRedirect } from '@/components/ExternalRedirect';
 import { AppShell } from '@/components/layout/AppShell';
 import { PRIVACY_URL, TERMS_URL } from '@/lib/app-links';
@@ -59,6 +60,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <IndexRoute /> },
       { path: 'hub', element: <HomePage /> },

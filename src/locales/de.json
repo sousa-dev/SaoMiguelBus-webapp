@@ -871,6 +871,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Server nicht erreichbar. Verbindung prüfen.",
   "authErrorUnknown": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+  "appErrorTitle": "Etwas ist schiefgelaufen.",
+  "appErrorReload": "Neu laden",
   "authSignOut": "Abmelden",
   "authSignInCta": "Anmelden",
   "authSignInSubtitle": "Premium nutzen und Einstellungen synchronisieren",

@@ -935,6 +935,8 @@
   "authErrorValidation": "{{message}}",
   "authErrorNetwork": "Could not reach the server. Check your connection.",
   "authErrorUnknown": "Something went wrong. Try again.",
+  "appErrorTitle": "Something went wrong.",
+  "appErrorReload": "Reload",
   "authSignOut": "Sign out",
   "authSignInCta": "Sign in",
   "authSignInSubtitle": "Access premium and sync your preferences",
