@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { postConsent } from '@/lib/api';
+import { webStorage } from '@/lib/persist-storage';
 import type { ConsentPurposes } from '@/lib/types';
 
 const CONSENT_KEY = 'azores_hub_consent';
@@ -88,7 +89,7 @@ export const useConsentStore = create<ConsentState>()(
     }),
     {
       name: CONSENT_KEY,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(webStorage),
       partialize: (state) => ({
         decided: state.decided,
         purposes: state.purposes,

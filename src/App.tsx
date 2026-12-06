@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 
 import { RouteErrorBoundary } from '@/components/AppErrorFallback';
 import { ExternalRedirect } from '@/components/ExternalRedirect';
 import { AppShell } from '@/components/layout/AppShell';
 import { PRIVACY_URL, TERMS_URL } from '@/lib/app-links';
+import { lazyRoute } from '@/lib/lazy-route';
 import { HomePage } from '@/features/hub/HomePage';
 import { TransitPage } from '@/features/transit/TransitPage';
 import { DirectionsPage } from '@/features/transit/DirectionsPage';
@@ -33,14 +34,14 @@ import { MarketplacePage, MarketplaceProviderPage } from '@/features/marketplace
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
 // Loads the RevenueCat SDK chunk only when someone opens the paywall.
-const PremiumPage = lazy(() =>
+const PremiumPage = lazyRoute(() =>
   import('@/features/premium/PremiumPage').then((m) => ({ default: m.PremiumPage })),
 );
 // Live maps carry Leaflet marker code and poll the AVL proxy; keep them out of the shell chunk.
-const LiveMapPage = lazy(() =>
+const LiveMapPage = lazyRoute(() =>
   import('@/features/transit/live/LiveMapPage').then((m) => ({ default: m.LiveMapPage })),
 );
-const MinibusLivePage = lazy(() =>
+const MinibusLivePage = lazyRoute(() =>
   import('@/features/minibus/live/MinibusLivePage').then((m) => ({ default: m.MinibusLivePage })),
 );
 import { resolveSubdomainPath } from '@/lib/subdomain';

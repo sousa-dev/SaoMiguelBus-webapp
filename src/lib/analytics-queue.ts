@@ -7,6 +7,7 @@ import {
   type QueuedAnalyticsEvent,
 } from '@/lib/analytics-queue-types';
 import { getNetworkOnline } from '@/lib/network-online';
+import { webStorage } from '@/lib/persist-storage';
 import { getOrCreateSessionId } from '@/lib/session';
 
 export {
@@ -23,22 +24,14 @@ type QueueStorage = {
   removeItem: (key: string) => void;
 };
 
+// Never throws: blocked storage falls back to memory (AIssue #18017–#18019).
 const defaultStorage: QueueStorage = {
-  getItem: (key) => {
-    if (typeof localStorage === 'undefined') {
-      return null;
-    }
-    return localStorage.getItem(key);
-  },
+  getItem: (key) => webStorage().getItem(key) as string | null,
   setItem: (key, value) => {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, value);
-    }
+    void webStorage().setItem(key, value);
   },
   removeItem: (key) => {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(key);
-    }
+    void webStorage().removeItem(key);
   },
 };
 

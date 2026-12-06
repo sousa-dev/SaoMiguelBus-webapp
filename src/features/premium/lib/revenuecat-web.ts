@@ -7,6 +7,7 @@ import {
   type RevenueCatConfig,
 } from '@/features/premium/lib/revenuecat-config';
 import { revenueCatAppUserId } from '@/features/premium/lib/revenuecat-ids';
+import { webStorage } from '@/lib/persist-storage';
 import type { AuthUser } from '@/lib/types';
 
 export { setRevenueCatConfigForTests };
@@ -112,10 +113,11 @@ export function ensureRevenueCatAnonymous(): Promise<Purchases | null> {
     if (Purchases.isConfigured()) {
       instance = Purchases.getSharedInstance();
     } else {
-      let appUserId = localStorage.getItem(ANONYMOUS_ID_KEY);
+      const storage = webStorage();
+      let appUserId = storage.getItem(ANONYMOUS_ID_KEY) as string | null;
       if (!appUserId) {
         appUserId = Purchases.generateRevenueCatAnonymousAppUserId();
-        localStorage.setItem(ANONYMOUS_ID_KEY, appUserId);
+        void storage.setItem(ANONYMOUS_ID_KEY, appUserId);
       }
       instance = Purchases.configure({ apiKey, appUserId });
       instanceUserId = appUserId;
