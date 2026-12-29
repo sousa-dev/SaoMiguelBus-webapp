@@ -72,6 +72,22 @@ export const AI_DISCOVERY = {
   mcpPagePath: '/mcp',
 } as const;
 
+/**
+ * Blog pages. Rendered by the API (Django app `hubblog`) and proxied by `nginx.conf`: the router
+ * does not know them, so always link with a plain `<a>`.
+ */
+export const BLOG = {
+  path: '/blog',
+  englishPath: '/en/blog',
+  /** Lists every post; the build-time sitemap cannot know them. */
+  sitemapPath: '/blog/sitemap.xml',
+} as const;
+
+/** The blog exists in Portuguese and English only: every other language gets English. */
+export function blogPathFor(language: string | undefined): string {
+  return (language ?? 'pt').startsWith('pt') ? BLOG.path : BLOG.englishPath;
+}
+
 /** Home page metadata (path `/`). */
 export const HOME_SEO = {
   title: {

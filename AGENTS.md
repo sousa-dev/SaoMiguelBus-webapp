@@ -80,6 +80,25 @@ instead of guessing, this app ships static, dependency-free pages the SPA router
   node and `sitemap.xml`/`robots.txt` generation. The `public/` files above are copied as-is
   (no build step), so their URLs must be kept in sync with `AI_DISCOVERY` by hand.
 
+### Blog (`/blog`, `/en/blog`)
+
+The blog is **not** in this app. The API repo's `hubblog` app stores the posts of the SousaDev
+blog hub and renders complete HTML pages; `nginx.conf` proxies `/blog…`, `/en/blog…` and the hub's
+ping (`/api/blog-hub/sync`) to `https://api.saomiguelhub.com` (headers in
+`nginx-blog-proxy.conf`). Keep in mind:
+
+- No SPA fallback and no `proxy_cache` on these paths: a scheduled post must answer 404 until its
+  publish time. Path and body go through unchanged, or the ping's signature fails.
+- The upstream is a variable plus `resolver 127.0.0.11`, so nginx starts even if DNS fails. That
+  resolver only exists on a user-defined Docker network (Compose and Dokploy have one).
+- Link with a plain `<a>` (`blogPathFor()` in `src/lib/seo-config.ts`): the router's `*` route
+  would send a `<Link>` home. `npm run dev` does not serve the blog.
+- The posts are in `/blog/sitemap.xml`, named in `robots.txt`; `sitemap.xml` and `public/llms.txt`
+  only list the blog's index pages.
+- The pages read and write this app's consent choice (`azores_hub_consent` and `smb_session_id`
+  in `localStorage`) and load Umami only after it. If `src/lib/consent-store.ts` or
+  `src/lib/session.ts` change their format, update `hubblog/_tracking.html` in the API repo.
+
 ### Legacy PWA (`legacy/`)
 
 Static vanilla-JS PWA (no build step). Only touch it for historical reference.

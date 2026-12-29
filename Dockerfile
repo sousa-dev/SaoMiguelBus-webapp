@@ -77,6 +77,7 @@ RUN npm run build
 # ---------- Stage 2: serve static files with nginx ----------
 FROM nginx:1.27-alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx-blog-proxy.conf /etc/nginx/blog-proxy.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

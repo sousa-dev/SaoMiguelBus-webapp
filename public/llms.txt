@@ -43,6 +43,10 @@ schedules, which change with the seasons.
 - Azores earthquakes: https://saomiguelbus.com/earthquakes
 - Hiking trails: https://saomiguelbus.com/trails
 - News: https://saomiguelbus.com/news
+- Blog — guides about buses and getting around São Miguel (complete HTML, no JavaScript needed):
+  - Portuguese: https://saomiguelbus.com/blog (RSS: https://saomiguelbus.com/blog/rss.xml)
+  - English: https://saomiguelbus.com/en/blog (RSS: https://saomiguelbus.com/en/blog/rss.xml)
+  - Every post in both languages: https://saomiguelbus.com/blog/sitemap.xml
 - Traffic & radar alerts: https://saomiguelbus.com/traffic
 
 ## Apps
