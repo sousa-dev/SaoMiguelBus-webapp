@@ -108,6 +108,10 @@ here**, or the SPA fallback answers it.
 
 ### Transit search: when it runs, and "Did you mean ...?"
 
+A village name means every stop in the village, also when one stop has exactly that name (`Ponta
+Garça`). `groupStopsIntoAreas` mirrors the API's `build_area_index` and the app's copy, pinned
+against the same fixture: change all three together.
+
 Editing a stop box after a search does not search again until the text is a known stop or village,
 or the rider presses Search. When the API returns `suggestions`, `DidYouMean` replaces the
 "no routes" message. Events: `did_you_mean_impression`, `did_you_mean_click`.
