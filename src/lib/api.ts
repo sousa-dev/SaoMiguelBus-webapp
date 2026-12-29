@@ -51,6 +51,7 @@ import type {
   TrailsListResponse,
   TransitDataset,
   TransitJourney,
+  StopNameSuggestions,
   TransitJourneySearch,
   TransitLegGeometry,
   TransitLineDetail,
@@ -194,6 +195,7 @@ export async function searchTransitJourneys(
       journeys?: TransitJourney[];
       maxTransfers?: number;
       transfersAvailable?: number;
+      suggestions?: StopNameSuggestions;
     }>(`/api/v3/transit/journeys${withDataset(query, params.dataset)}`);
     return {
       journeys: data.journeys ?? [],
@@ -201,6 +203,7 @@ export async function searchTransitJourneys(
       ...(data.transfersAvailable != null
         ? { transfersAvailable: data.transfersAvailable }
         : {}),
+      ...(data.suggestions ? { suggestions: data.suggestions } : {}),
     };
   } catch (error) {
     if (!shouldFallBackToDirectSearch(error)) {

@@ -88,6 +88,22 @@ export function blogPathFor(language: string | undefined): string {
   return (language ?? 'pt').startsWith('pt') ? BLOG.path : BLOG.englishPath;
 }
 
+/**
+ * Timetable pages per town pair and line. Rendered by the API (Django app `timetables`) and
+ * proxied by `nginx.conf`, like the blog: always link with a plain `<a>`.
+ */
+export const TIMETABLES = {
+  path: '/horarios',
+  englishPath: '/en/bus',
+  /** Lists every page; the build-time sitemap cannot know them. */
+  sitemapPath: '/horarios/sitemap.xml',
+} as const;
+
+/** Portuguese and English only, like the blog. */
+export function timetablesPathFor(language: string | undefined): string {
+  return (language ?? 'pt').startsWith('pt') ? TIMETABLES.path : TIMETABLES.englishPath;
+}
+
 /** Home page metadata (path `/`). */
 export const HOME_SEO = {
   title: {

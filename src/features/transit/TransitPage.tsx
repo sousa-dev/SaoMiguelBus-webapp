@@ -17,12 +17,15 @@ import { PageHeader } from '@/components/layout/Page';
 import { useBootstrap } from '@/hooks/useBootstrap';
 import { resolveDayType, splitStopLabel } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { buildKnownPlaces } from '@/lib/known-place';
+import { foldStopName } from '@/lib/stop-match';
 import { useProfileStore } from '@/lib/store';
 import { RouteWeatherGrid } from '@/features/transit/components';
 import { LiveEntryCard } from '@/features/transit/live/components/LiveEntryCard';
 import { TransitMapLinks } from '@/features/transit/components/TransitMapLinks';
 import { TransitInstructions } from '@/features/transit/components/TransitInstructions';
 import { useNetworkOnline } from '@/lib/hooks/useNetworkOnline';
+import { DidYouMean } from '@/features/transit/components/DidYouMean';
 import { JourneyCard } from '@/features/transit/components/JourneyCard';
 import { ScheduleChangeBanner } from '@/features/transit/components/ScheduleChangeBanner';
 import {
@@ -176,6 +179,24 @@ export function TransitPage() {
     if (samePair) void search.refetch();
   };
 
+  const knownPlaces = useMemo(() => buildKnownPlaces(stops), [stops]);
+
+  /**
+   * Typing edits the form; only the Search button (or a pick) searches.
+   *
+   * After a first search the query stayed enabled, so every keystroke of the
+   * next name was sent as its own search: "j", "jo", "joao"... each answered
+   * "no routes" under the rider's fingers.
+   */
+  const editOrigin = (value: string) => {
+    setOrigin(value);
+    if (value !== origin && !knownPlaces.has(foldStopName(value))) setSearchEnabled(false);
+  };
+  const editDestination = (value: string) => {
+    setDestination(value);
+    if (value !== destination && !knownPlaces.has(foldStopName(value))) setSearchEnabled(false);
+  };
+
   const swap = () => {
     setOrigin(destination);
     setDestination(origin);
@@ -200,6 +221,9 @@ export function TransitPage() {
   const canOfferTransfers = !allowTransfers && transfersAvailable > 0;
   const earlierAvailable = search.data?.earlierJourneysAvailable ?? 0;
   const canOfferWholeDay = earlierAvailable > 0;
+  // A name the server did not recognise: "no connection between these stops"
+  // would blame the timetable for a typo, so this replaces that message.
+  const suggestions = search.data?.suggestions;
 
   return (
     <>
@@ -230,7 +254,7 @@ export function TransitPage() {
             <div className="flex flex-col gap-3">
               <StopPicker
                 value={origin}
-                onChange={setOrigin}
+                onChange={editOrigin}
                 stops={stops}
                 placeholder={t('originPlaceholder', { defaultValue: 'Origin' })}
               />
@@ -246,7 +270,7 @@ export function TransitPage() {
               </div>
               <StopPicker
                 value={destination}
-                onChange={setDestination}
+                onChange={editDestination}
                 stops={stops}
                 placeholder={t('destinationPlaceholder', { defaultValue: 'Destination' })}
               />
@@ -383,6 +407,16 @@ export function TransitPage() {
             <SearchingState variant="journeys" date={searchedDate} />
           ) : null}
 
+          {isEmpty && suggestions ? (
+            <DidYouMean
+              origin={origin}
+              destination={destination}
+              suggestions={suggestions}
+              onPick={runSearch}
+              onDirections={() => navigate(directionsHref)}
+            />
+          ) : null}
+
           {isEmpty && canOfferTransfers ? (
             <EmptyState
               icon={Bus}
@@ -403,7 +437,7 @@ export function TransitPage() {
             />
           ) : null}
 
-          {isEmpty && !canOfferTransfers && !canOfferWholeDay ? (
+          {isEmpty && !suggestions && !canOfferTransfers && !canOfferWholeDay ? (
             <EmptyState
               icon={Bus}
               title={t('noRoutesMessage', { origin, destination })}

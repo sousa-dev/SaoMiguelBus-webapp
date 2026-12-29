@@ -6,7 +6,7 @@ import { Menu, Settings, X } from 'lucide-react';
 import { resolveEnabledModules } from '@/config/island';
 import { useBootstrap } from '@/hooks/useBootstrap';
 import { PRIVACY_PATH, TERMS_PATH } from '@/lib/app-links';
-import { blogPathFor } from '@/lib/seo-config';
+import { blogPathFor, timetablesPathFor } from '@/lib/seo-config';
 import { HUB_NAV, NAV_MODULES } from '@/lib/modules';
 import { cn } from '@/lib/cn';
 import { HeaderActions } from '@/components/layout/HeaderActions';
@@ -105,6 +105,18 @@ function SidebarLegalLinks() {
           otherwise swallow. See public/ai/index.html. */}
       <a href="/ai" className={linkClass}>
         {t('developersAndAi')}
+      </a>
+      <span className="text-muted/50" aria-hidden>
+        ·
+      </span>
+      {/* Plain anchors as well: the API renders these pages, not this router. */}
+      <a
+        href={timetablesPathFor(i18n.language)}
+        className={linkClass}
+        data-umami-event="timetables-open"
+        data-umami-event-location="sidebar"
+      >
+        {t('timetablePages')}
       </a>
       <span className="text-muted/50" aria-hidden>
         ·

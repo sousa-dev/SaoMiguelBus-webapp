@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
-import { AI_DISCOVERY, BLOG, HOME_SEO, MINIBUS_LINE_SEO, MODULE_SEO, SITE } from './src/lib/seo-config';
+import { AI_DISCOVERY, BLOG, HOME_SEO, MINIBUS_LINE_SEO, MODULE_SEO, SITE, TIMETABLES } from './src/lib/seo-config';
 
 interface SeoOptions {
   siteUrl: string;
@@ -219,6 +219,8 @@ export function seoPrerender(opts: SeoOptions): Plugin {
         // The posts themselves are in the API's own sitemap (see robots.txt below).
         `${siteUrl}${BLOG.path}`,
         `${siteUrl}${BLOG.englishPath}`,
+        `${siteUrl}${TIMETABLES.path}`,
+        `${siteUrl}${TIMETABLES.englishPath}`,
       ];
       for (const mod of MODULE_SEO) {
         if (mod.subdomain) {
@@ -266,6 +268,7 @@ ${urls
         '',
         `Sitemap: ${siteUrl}/sitemap.xml`,
         `Sitemap: ${siteUrl}${BLOG.sitemapPath}`,
+        `Sitemap: ${siteUrl}${TIMETABLES.sitemapPath}`,
         '',
       ].join('\n');
       fs.writeFileSync(path.join(root, 'robots.txt'), robots);

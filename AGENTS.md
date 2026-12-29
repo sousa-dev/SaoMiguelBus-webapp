@@ -99,6 +99,19 @@ ping (`/api/blog-hub/sync`) to `https://api.saomiguelhub.com` (headers in
   in `localStorage`) and load Umami only after it. If `src/lib/consent-store.ts` or
   `src/lib/session.ts` change their format, update `hubblog/_tracking.html` in the API repo.
 
+### Timetable pages (`/horarios`, `/en/bus`)
+
+Same arrangement as the blog: the API repo's `timetables` app renders one page per town pair and
+per line, and `nginx.conf` proxies them. Link with a plain `<a>` (`timetablesPathFor()`). Their
+sitemap is `/horarios/sitemap.xml`, named in `robots.txt`. **A new page path needs an nginx rule
+here**, or the SPA fallback answers it.
+
+### Transit search: when it runs, and "Did you mean ...?"
+
+Editing a stop box after a search does not search again until the text is a known stop or village,
+or the rider presses Search. When the API returns `suggestions`, `DidYouMean` replaces the
+"no routes" message. Events: `did_you_mean_impression`, `did_you_mean_click`.
+
 ### Legacy PWA (`legacy/`)
 
 Static vanilla-JS PWA (no build step). Only touch it for historical reference.
