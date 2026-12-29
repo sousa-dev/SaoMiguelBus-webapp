@@ -92,14 +92,14 @@ export function useAutoTrackPinnedRoutes() {
           const params: JourneySearchKey = {
             origin: pair.origin,
             destination: pair.destination,
-            day: dayType,
+            day: today,
             start: FULL_DAY_START,
             maxTransfers: AUTO_TRACK_MAX_TRANSFERS,
             dataset,
           };
           const result = await queryClient.fetchQuery({
             queryKey: journeySearchQueryKey(params),
-            queryFn: () => fetchJourneySearchResult({ ...params, source: 'auto_track' }),
+            queryFn: () => fetchJourneySearchResult({ ...params, dayType, source: 'auto_track' }),
           });
           answers.set(key, result.journeys);
         }),

@@ -52,32 +52,27 @@ export function useFollowPinnedRoute() {
       try {
         const horizon = nextServiceDays(new Date(), holidays);
 
-        // One search per day TYPE, not per date: `weekday` answers every weekday in the window.
-        const byDayType = new Map<DayType, Promise<TransitJourneySearch>>();
-        const searchFor = (dayType: DayType) => {
-          const existing = byDayType.get(dayType);
-          if (existing) return existing;
+        // One search per DATE: a holiday or a school break makes two weekdays differ.
+        const searchFor = ({ date, dayType }: { date: string; dayType: DayType }): Promise<TransitJourneySearch> => {
           const key: JourneySearchKey = {
             origin: pin.origin,
             destination: pin.destination,
-            day: dayType,
+            day: date,
             start: FULL_DAY_START,
             maxTransfers: FOLLOW_MAX_TRANSFERS,
             dataset,
           };
-          const promise = queryClient.fetchQuery({
+          return queryClient.fetchQuery({
             queryKey: journeySearchQueryKey(key),
-            queryFn: () => fetchJourneySearchResult({ ...key, source: 'follow_pin' }),
+            queryFn: () => fetchJourneySearchResult({ ...key, dayType, source: 'follow_pin' }),
           });
-          byDayType.set(dayType, promise);
-          return promise;
         };
 
         const days: FollowDay[] = await Promise.all(
           horizon.map(async (day) => ({
             date: day.date,
             dayType: day.dayType,
-            journeys: (await searchFor(day.dayType)).journeys,
+            journeys: (await searchFor(day)).journeys,
           })),
         );
 

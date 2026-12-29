@@ -12,10 +12,10 @@ import { DepartureRow } from '@/features/transit/components/DepartureRow';
 import { useStopDetail } from '@/features/transit/hooks';
 import { StopArrivalsCard } from '@/features/transit/live/components/StopArrivalsCard';
 import { useScheduleConfig } from '@/features/transit/schedule-hooks';
-import { useBootstrap } from '@/hooks/useBootstrap';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
-import { departuresStartTime, displayRouteNumber, resolveDayType, splitStopLabel } from '@/lib/format';
+import { departuresStartTime, displayRouteNumber, splitStopLabel } from '@/lib/format';
+import { localIsoDate } from '@/features/transit/tracking/bus-tracking';
 import { useProfileStore } from '@/lib/store';
 
 /** The departures window is re-read on this cadence, not on every render. */
@@ -25,7 +25,6 @@ export function StopDetailPage() {
   const { t } = useTranslation();
   const { stopId } = useParams();
   const id = stopId ? Number(stopId) : null;
-  const { data: bootstrap } = useBootstrap();
   const { showTracking } = useScheduleConfig();
 
   // `now` is state and ticks, rather than being read at render time, so the
@@ -36,7 +35,7 @@ export function StopDetailPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const day = useMemo(() => resolveDayType(now, bootstrap?.holidays), [now, bootstrap?.holidays]);
+  const day = localIsoDate(now);
   // Bucketed DOWN to five minutes: it keeps the query key stable, and it leaves
   // grace at the front so a bus that pulled out two minutes ago is still visible
   // to someone running for it.

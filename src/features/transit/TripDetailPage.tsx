@@ -15,8 +15,8 @@ import {
   useTripGeometry,
   useTripVote,
 } from '@/features/transit/hooks';
-import { useBootstrap } from '@/hooks/useBootstrap';
-import { FULL_DAY_START, displayRouteNumber, resolveDayType, splitStopLabel } from '@/lib/format';
+import { FULL_DAY_START, displayRouteNumber, splitStopLabel } from '@/lib/format';
+import { localIsoDate } from '@/features/transit/tracking/bus-tracking';
 
 export function TripDetailPage() {
   const { t } = useTranslation();
@@ -24,7 +24,6 @@ export function TripDetailPage() {
   const id = tripId ? Number(tripId) : null;
   const trip = useTripDetail(id);
   const vote = useTripVote(id ?? 0);
-  const { data: bootstrap } = useBootstrap();
 
   const journey = useMemo(
     () => (trip.data ? journeyFromTripDetail(trip.data) : null),
@@ -36,10 +35,7 @@ export function TripDetailPage() {
   // hand: a cached fallback trip would 404 identically.
   const geometry = useTripGeometry({ tripId: id, enabled: Boolean(trip.data) });
 
-  const day = useMemo(
-    () => resolveDayType(new Date(), bootstrap?.holidays),
-    [bootstrap?.holidays],
-  );
+  const day = localIsoDate();
 
   /**
    * "Other departures" on the same line.

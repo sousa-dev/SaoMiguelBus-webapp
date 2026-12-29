@@ -15,7 +15,7 @@ import {
   voteTrip,
 } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { FULL_DAY_START } from '@/lib/format';
+import { FULL_DAY_START, type DayType } from '@/lib/format';
 import { useTransitDataset } from '@/features/transit/schedule-hooks';
 import type {
   RouteWeather,
@@ -53,7 +53,10 @@ export function useStops() {
 export interface JourneySearchParams {
   origin: string;
   destination: string;
+  /** ISO date. `weekday|saturday|sunday` cannot express 1 January or a school break. */
   day: string;
+  /** What analytics groups by. */
+  dayType: DayType;
   /** The rider's own picked time, NOT bucketed — see `departuresStartTime`. */
   start: string;
   /** False ⇒ `maxTransfers: 0`, one bus only. */
@@ -86,7 +89,7 @@ export function journeySearchQueryKey(key: JourneySearchKey) {
  * earlier buses exist. `source` tags the analytics event (`search`, `follow_pin`, `auto_track`).
  */
 export async function fetchJourneySearchResult(
-  key: JourneySearchKey & { source?: string },
+  key: JourneySearchKey & { source?: string; dayType?: DayType },
 ): Promise<TransitJourneySearch> {
   const { origin, destination, day, start, maxTransfers, dataset } = key;
   const result = await searchTransitJourneys({ origin, destination, day, start, maxTransfers, dataset });
@@ -116,7 +119,7 @@ export async function fetchJourneySearchResult(
   track('transit', 'search', {
     origin,
     destination,
-    day_type: day,
+    day_type: key.dayType ?? day,
     start_time: start,
     results_count: result.journeys.length,
     max_transfers: maxTransfers,
@@ -140,7 +143,7 @@ export function useJourneySearch(params: JourneySearchParams) {
 
   return useQuery<TransitJourneySearch>({
     queryKey: journeySearchQueryKey(key),
-    queryFn: () => fetchJourneySearchResult(key),
+    queryFn: () => fetchJourneySearchResult({ ...key, dayType: params.dayType }),
     enabled: params.enabled && Boolean(params.origin && params.destination),
   });
 }

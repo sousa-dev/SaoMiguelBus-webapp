@@ -114,12 +114,14 @@ export function TransitPage() {
     () => ({
       origin,
       destination,
-      day,
+      // The date, not `day`: only a date can answer 1 January or a school break.
+      day: dateStr,
+      dayType: day,
       start,
       allowTransfers,
       enabled: searchEnabled && Boolean(origin && destination),
     }),
-    [origin, destination, day, start, allowTransfers, searchEnabled],
+    [origin, destination, dateStr, day, start, allowTransfers, searchEnabled],
   );
 
   const search = useJourneySearch(searchParams);

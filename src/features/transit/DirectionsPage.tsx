@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Bus, Footprints, MapPin, Navigation, Search } from 'lucide-react';
@@ -7,8 +7,7 @@ import { Badge, Button, Card, EmptyState, SearchingState } from '@/components/ui
 import { Seo } from '@/components/Seo';
 import { BackLink, PageHeader } from '@/components/layout/Page';
 import { MapView, type MapLine, type MapPoint } from '@/components/MapView';
-import { useBootstrap } from '@/hooks/useBootstrap';
-import { resolveDayType } from '@/lib/format';
+import { localIsoDate } from '@/features/transit/tracking/bus-tracking';
 import { decodePolyline } from '@/lib/polyline';
 import { StopPicker } from '@/features/transit/components';
 import { useDirections, useStops } from '@/features/transit/hooks';
@@ -119,14 +118,13 @@ function RouteDirectionsCard({ route, index }: { route: DirectionsRoute; index: 
 export function DirectionsPage() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
-  const { data: bootstrap } = useBootstrap();
   const { data: stops = [] } = useStops();
 
   const [origin, setOrigin] = useState(params.get('origin') ?? '');
   const [destination, setDestination] = useState(params.get('destination') ?? '');
   const [submitted, setSubmitted] = useState(Boolean(params.get('origin') && params.get('destination')));
 
-  const day = useMemo(() => resolveDayType(new Date(), bootstrap?.holidays), [bootstrap?.holidays]);
+  const day = localIsoDate();
   const start = params.get('start') ?? '00h00';
 
   const directions = useDirections({ origin, destination, day, start, enabled: submitted });
