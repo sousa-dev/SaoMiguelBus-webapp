@@ -13,7 +13,7 @@ import { fetchTrail, fetchTrails } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { trackTrailFilter } from '@/features/trails/analytics';
 import { normalizeSearchText } from '@/lib/format';
-import type { TrailSummary } from '@/lib/types';
+import type { TrailStatus, TrailSummary } from '@/lib/types';
 
 const DIFFICULTIES = ['', 'easy', 'moderate', 'hard'];
 const SHAPES = ['', 'circular', 'linear'];
@@ -31,6 +31,34 @@ function difficultyTone(difficulty: string): 'success' | 'warning' | 'danger' | 
   if (d.includes('mod')) return 'warning';
   if (d.includes('hard') || d.includes('dif')) return 'danger';
   return 'neutral';
+}
+
+const OFFICIAL_STATUS_URL = 'https://trails.visitazores.com/en/alerts';
+
+function TrailStatusBadge({ status }: { status?: TrailStatus }) {
+  const { t } = useTranslation();
+  if (status === 'closed') return <Badge tone="danger">{t('trailStatusClosed')}</Badge>;
+  if (status === 'maintenance') return <Badge tone="warning">{t('trailStatusMaintenance')}</Badge>;
+  return null;
+}
+
+/** We only relay closures, so every reader is sent to the official list before walking. */
+function OfficialStatusNote({ url }: { url?: string | null }) {
+  const { t } = useTranslation();
+  return (
+    <p className="mb-4 text-sm text-muted">
+      {t('trailStatusCheckFirst')}{' '}
+      <a
+        href={url ?? OFFICIAL_STATUS_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="font-semibold underline"
+        onClick={() => track('trails', 'engage', { action: 'official_status' })}
+      >
+        {t('trailStatusOfficialLink')}
+      </a>
+    </p>
+  );
 }
 
 function TrailCard({ trail }: { trail: TrailSummary }) {
@@ -53,6 +81,7 @@ function TrailCard({ trail }: { trail: TrailSummary }) {
             {trail.durationMin ? ` · ${Math.round(trail.durationMin / 60)}h` : ''}
           </p>
           <div className="mt-auto flex flex-wrap gap-2">
+            <TrailStatusBadge status={trail.status} />
             <Badge tone={difficultyTone(trail.difficulty)}>
               {t(`trailsDifficulty_${trail.difficulty}`, { defaultValue: trail.difficulty })}
             </Badge>
@@ -132,6 +161,7 @@ export function TrailsPage() {
     <>
       <Seo modulePath="/trails" />
       <PageHeader title={t('navBarTrailsLabel')} subtitle={trails.data?.attribution} />
+      {trails.data?.trails.some((tr) => tr.statusUrl) ? <OfficialStatusNote /> : null}
 
       <div className="mb-5 flex flex-col gap-3">
         <SearchField
@@ -256,7 +286,10 @@ export function TrailDetailPage() {
         }
       />
 
+      {d.statusUrl ? <OfficialStatusNote url={d.statusUrl} /> : null}
+
       <div className="mb-4 flex flex-wrap gap-2">
+        <TrailStatusBadge status={d.status} />
         <Badge tone={difficultyTone(d.difficulty)}>
           {t(`trailsDifficulty_${d.difficulty}`, { defaultValue: d.difficulty })}
         </Badge>

@@ -576,7 +576,13 @@ export interface TrafficReport {
 
 export type ConfirmVote = 'still_there' | 'gone';
 
+/** `not_listed` = not on the official closures list. It does not mean safe or open. */
+export type TrailStatus = 'closed' | 'maintenance' | 'not_listed' | 'unknown';
+
 export interface TrailSummary {
+  status?: TrailStatus;
+  statusCheckedAt?: string | null;
+  statusUrl?: string | null;
   id: number;
   sourceRef?: string;
   name: string;
