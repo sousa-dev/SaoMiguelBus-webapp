@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
@@ -56,6 +57,14 @@ async function render() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  // The live entry only renders once the bootstrap query has resolved, and react-query
+  // delivers results on a timer, so a fixed number of microtask flushes is not enough when
+  // the suite runs under load. Wait for the content itself, within a bound.
+  for (let i = 0; i < 100 && !mounted.container.innerHTML.includes('Live tracking'); i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+  }
   for (let i = 0; i < 5; i++) {
     await flush();
   }

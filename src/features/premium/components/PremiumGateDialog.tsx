@@ -9,21 +9,24 @@ type Props = {
   open: boolean;
   feature: PremiumFeature;
   onContinue: () => void;
+  /** The rider closed the dialog (X, Escape, backdrop) without continuing. */
+  onDismiss: () => void;
 };
 
 /**
- * Blocking explainer shown to free riders before the paywall: what the tapped button does,
- * a "premium feature" badge, and a single Continue that hands over to the paywall.
+ * Explainer shown to free riders before the paywall: what the tapped button does, a
+ * "premium feature" badge, and a Continue that hands over to the paywall. Closing it backs
+ * out without a paywall, so the share who continue measures interest, not a forced step.
  */
-export function PremiumGateDialog({ open, feature, onContinue }: Props) {
+export function PremiumGateDialog({ open, feature, onContinue, onDismiss }: Props) {
   const { t } = useTranslation();
   const copy = PREMIUM_FEATURE_COPY[feature];
 
   return (
     <Dialog
       open={open}
-      onClose={onContinue}
-      dismissable={false}
+      onClose={onDismiss}
+      closeLabel={t('close')}
       size="sm"
       title={t(copy.title)}
       footer={

@@ -35,7 +35,7 @@ describe('PremiumGateDialogHost', () => {
     expect(dialog()).toBeNull();
   });
 
-  it('shows the feature copy and badge, and Continue is the only button', async () => {
+  it('shows the feature copy and badge, and Continue hands over to the paywall', async () => {
     const onContinue = vi.fn();
     mounted = await mount(<PremiumGateDialogHost />);
     await act(async () => {
@@ -46,15 +46,10 @@ describe('PremiumGateDialogHost', () => {
     expect(el.textContent).toContain('Pin this route');
     expect(el.textContent).toContain('Premium feature');
     const buttons = Array.from(el.querySelectorAll('button'));
-    expect(buttons.map((b) => b.textContent)).toEqual(['Continue']);
+    // Continue stays first in DOM order (the primary action); the close button follows it.
+    expect(buttons[0].textContent).toBe('Continue');
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Continue', 'Close']);
     expect(track).toHaveBeenCalledWith('premium', 'gate_explainer_open', { feature: 'pin', source: 'track_pin' });
-
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      (document.body.querySelector('[data-dialog-backdrop]') as HTMLElement).click();
-    });
-    expect(dialog()).not.toBeNull();
-    expect(onContinue).not.toHaveBeenCalled();
 
     await act(async () => {
       buttons[0].click();
@@ -62,5 +57,26 @@ describe('PremiumGateDialogHost', () => {
     expect(dialog()).toBeNull();
     expect(onContinue).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith('premium', 'gate_explainer_continue', { feature: 'pin', source: 'track_pin' });
+  });
+
+  it.each([
+    ['the close button', () => (dialog()!.querySelector('button[aria-label="Close"]') as HTMLElement).click()],
+    ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
+    ['the backdrop', () => (document.body.querySelector('[data-dialog-backdrop]') as HTMLElement).click()],
+  ])('backs out through %s without opening the paywall', async (_name, dismiss) => {
+    const onContinue = vi.fn();
+    mounted = await mount(<PremiumGateDialogHost />);
+    await act(async () => {
+      openPremiumGateDialog({ feature: 'track', source: 'track_start', onContinue });
+    });
+    expect(dialog()).not.toBeNull();
+
+    await act(async () => {
+      dismiss();
+    });
+    expect(dialog()).toBeNull();
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('premium', 'gate_explainer_dismiss', { feature: 'track', source: 'track_start' });
+    expect(track).not.toHaveBeenCalledWith('premium', 'gate_explainer_continue', expect.anything());
   });
 });

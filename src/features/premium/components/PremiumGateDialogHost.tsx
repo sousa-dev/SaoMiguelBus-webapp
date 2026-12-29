@@ -25,5 +25,18 @@ export function PremiumGateDialogHost() {
     onContinue?.();
   };
 
-  return <PremiumGateDialog key={openCount} open={open} feature={feature} onContinue={handleContinue} />;
+  const handleDismiss = () => {
+    track('premium', 'gate_explainer_dismiss', { feature, source });
+    close();
+  };
+
+  return (
+    <PremiumGateDialog
+      key={openCount}
+      open={open}
+      feature={feature}
+      onContinue={handleContinue}
+      onDismiss={handleDismiss}
+    />
+  );
 }
